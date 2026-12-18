@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Solana Token Creator</title>
+    <link rel="icon" href="/icon.svg">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Solana Token Creator</h1>
+      <p>
+        Create a Solana token, change its name, symbol or image, and give up its authorities.
+        Everything runs in your browser and your wallet signs.
+      </p>
+    </header>
+
+    <main>
+      <section>
+        <h2>Wallet</h2>
+        <div class="row">
+          <select id="cluster" aria-label="Network"></select>
+          <div id="wallets" class="row"></div>
+        </div>
+        <p id="wallet-status" class="status" role="status"></p>
+      </section>
+
+      <section>
+        <h2>Create a token</h2>
+        <form id="create-form" class="fields">
+          <label>
+            Token type
+            <select id="create-kind">
+              <option value="classic">Classic SPL (works everywhere)</option>
+              <option value="token2022">Token-2022 (cheaper)</option>
+            </select>
+          </label>
+          <label>
+            Name
+            <input id="create-name" maxlength="32" autocomplete="off" required>
+          </label>
+          <label>
+            Symbol
+            <input id="create-symbol" maxlength="10" autocomplete="off" required>
+          </label>
+          <label class="wide">
+            Description
+            <textarea id="create-description" rows="3"></textarea>
+          </label>
+          <label>
+            Image
+            <input id="create-image" type="file" accept="image/*" required>
+          </label>
+          <img id="create-preview" class="preview" alt="" hidden>
+          <label>
+            Decimals
+            <input id="create-decimals" type="number" min="0" max="9" value="9" required>
+          </label>
+          <label>
+            Supply
+            <input id="create-supply" inputmode="decimal" value="1000000000" required>
+          </label>
+          <label>
+            Website (optional)
+            <input id="create-website" type="url" placeholder="https://">
+          </label>
+          <label>
+            X (optional)
+            <input id="create-twitter" type="url" placeholder="https://x.com/...">
+          </label>
+          <label>
+            Telegram (optional)
+            <input id="create-telegram" type="url" placeholder="https://t.me/...">
+          </label>
+          <fieldset class="wide">
+            <legend>Authorities (can't be undone)</legend>
+            <label class="check">
+              <input id="create-revoke-mint" type="checkbox">
+              Give up mint authority, so no one can ever mint more
+            </label>
+            <label class="check">
+              <input id="create-no-freeze" type="checkbox">
+              No freeze authority, so no one can freeze holders' tokens
+            </label>
+            <label class="check">
+              <input id="create-lock" type="checkbox">
+              Lock metadata, so no one can change the name, symbol or image
+            </label>
+          </fieldset>
+          <div class="wide row">
+            <button>Review</button>
+          </div>
+        </form>
+        <div id="create-review" class="card" hidden></div>
+        <p id="create-status" class="status" role="status"></p>
+        <div id="create-result"></div>
+      </section>
+
+      <section>
+        <h2>Manage a token</h2>
+        <form id="load-form" class="row">
+          <input
+            id="load-mint"
+            aria-label="Token address"
+            placeholder="Token address (mint)"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button>Load</button>
+        </form>
+        <p id="load-status" class="status" role="status"></p>
+        <div id="token" hidden>
+          <div id="token-info" class="card"></div>
+          <div id="token-actions" class="row"></div>
+          <form id="update-form" class="fields" hidden>
+            <h3 class="wide">Update metadata</h3>
+            <label>
+              Name
+              <input id="update-name" maxlength="32" autocomplete="off" required>
+            </label>
+            <label>
+              Symbol
+              <input id="update-symbol" maxlength="10" autocomplete="off" required>
+            </label>
+            <label class="wide">
+              Description
+              <textarea id="update-description" rows="3"></textarea>
+            </label>
+            <label>
+              New image (leave empty to keep the current one)
+              <input id="update-image" type="file" accept="image/*">
+            </label>
+            <img id="update-preview" class="preview" alt="" hidden>
+            <label>
+              Website (optional)
+              <input id="update-website" type="url" placeholder="https://">
+            </label>
+            <label>
+              X (optional)
+              <input id="update-twitter" type="url" placeholder="https://x.com/...">
+            </label>
+            <label>
+              Telegram (optional)
+              <input id="update-telegram" type="url" placeholder="https://t.me/...">
+            </label>
+            <div class="wide row">
+              <button>Save metadata</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <details id="settings">
+        <summary>Settings</summary>
+        <p class="hint">
+          Keys are saved in this browser only. Chain lookups go through Helius: get a free API key
+          at helius.dev. Images and metadata are uploaded to IPFS through Pinata: make a free
+          account at pinata.cloud and create an API key with only the "Files: Write" permission,
+          then paste the JWT here.
+        </p>
+        <form id="helius-form" class="row">
+          <input
+            id="helius-key"
+            aria-label="Helius API key"
+            placeholder="Helius API key"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button>Save</button>
+          <button id="helius-reset" type="button">Reset</button>
+        </form>
+        <p id="helius-current" class="status" role="status"></p>
+        <form id="pinata-form" class="row">
+          <input
+            id="pinata-key"
+            aria-label="Pinata JWT"
+            placeholder="Pinata JWT"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button>Save</button>
+          <button id="pinata-reset" type="button">Reset</button>
+        </form>
+        <p id="pinata-current" class="status" role="status"></p>
+      </details>
+    </main>
+
+    <footer>
+      <p>
+        Made by <a href="https://x.com/SolanaJax">Solana Jax</a>.
+        <a href="https://github.com/SolanaJax/solana-token-creator">Source code</a>.
+      </p>
+    </footer>
+  </body>
+</html>
